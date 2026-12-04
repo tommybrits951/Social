@@ -15,7 +15,7 @@ function buildToken(user, exp, secret) {
 
 async function register(req, res) {
   try {
-    const { email, password, firstName, lastName, postal, dob, bio } = req.body;
+    const { email, password, firstName, lastName, postal, dob, bio, gender, phone } = req.body;
     if (!email || !password || !firstName || !lastName || !postal || !dob) {
       return res.status(400).json({ message: "All fields required" });
     }
@@ -92,9 +92,30 @@ async function refresh(req, res) {
     }
 }
 
+async function getUser(req, res) {
+  try {
+    const {id} = req.params;
+    if (!id) {
+      return res.status(400).json({message: "User id missing"})
+    }
+    
+    const user = await User.findById(id)
+      .select("-password")
+      .populate("friends.user", "firstName lastName profilePhoto")
+    if (!user) {
+      return res.status(404).json({message: "User not found"})
+    }
+
+    // virtuals adds fullName, friendCount and age to the response
+    res.status(200).json(user.toJSON({virtuals: true}))
+  } catch (err) {
+    return res.status(500).json({message: err.message || "Problem getting user."})
+  }
+}
 
 module.exports = {
   register,
   login,
-  refresh
+  refresh,
+  getUser
 };

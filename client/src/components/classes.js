@@ -10,5 +10,34 @@ export const formClass = {
 }
 
 export const navClass = {
-    topNav: "fixed top-0 left-0 w-full bg-lime-500 text-white h-12"
+    topNav: "fixed flex top-0 left-0 w-full bg-lime-500 text-white h-12",
+    icon: ""
+}
+
+export const profileClass = {
+    page: "pt-12 min-h-screen bg-gray-100",
+    cover: "h-48 md:h-64 w-full bg-cover bg-center bg-lime-300",
+    header: "max-w-4xl mx-auto px-4 -mt-16 flex flex-col md:flex-row md:items-end gap-4",
+    avatar: "h-32 w-32 rounded-full border-4 border-white bg-white object-cover shadow-lg",
+    name: "text-3xl font-mono text-gray-800",
+    sub: "text-gray-500",
+    body: "max-w-4xl mx-auto px-4 py-6 grid gap-6 md:grid-cols-3",
+    card: "bg-white rounded-lg shadow-lg p-4",
+    cardTitle: "text-xl font-mono text-lime-600 mb-2",
+    friend: "flex items-center gap-2 p-1 rounded-lg hover:bg-lime-100",
+    friendImg: "h-10 w-10 rounded-full object-cover",
+    message: "pt-20 text-center text-xl text-gray-600"
+}
+
+export const uploadClass = {
+    page: "pt-16 px-4 pb-6 min-h-screen bg-gray-100",
+    card: "max-w-xl mx-auto bg-white rounded-lg shadow-lg p-4 flex flex-col gap-4",
+    title: "text-center text-3xl font-mono text-lime-600",
+    picker: "text-center text-lg shadow-lg text-white py-1 px-2 cursor-pointer bg-lime-500 rounded-lg focus-within:ring-2 focus-within:ring-cyan-500",
+    cropArea: "relative h-80 md:h-96 w-full overflow-hidden rounded-lg bg-gray-900",
+    zoom: "flex items-center gap-3 text-gray-600",
+    btnCont: "flex justify-around",
+    cancel: "text-lg shadow-lg py-1 px-3 cursor-pointer hover:scale-95 bg-gray-200 text-gray-700 rounded-lg disabled:opacity-50",
+    submit: "text-lg shadow-lg py-1 px-3 cursor-pointer hover:scale-95 bg-cyan-500 text-white rounded-lg disabled:opacity-50",
+    message: "text-center text-gray-600"
 }
