@@ -1,41 +1,63 @@
 import { useContext, useEffect, useState } from "react";
 import Cropper from "react-easy-crop";
-import axios from "../utils/axios";
+import axios, { authorized } from "../utils/axios";
 import SocialContext from "../context/SocialContext";
 import { uploadClass } from "../components/classes";
 
+const maxImageBytes = 10 * 1024 * 1024;
+
 export default function PhotoUpload({ isProfile = false }) {
-  const { auth, user } = useContext(SocialContext);
+  const { auth } = useContext(SocialContext);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
-  const [area, setArea] = useState(null); // crop rectangle in source image pixels
+  const [cropAreaPixels, setCropAreaPixels] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
 
   const endpoint = isProfile ? "/images/profile" : "/images";
 
-  // free the object URL when the preview is replaced or the page unmounts
-  useEffect(() => {
-    if (!preview) return;
-    return () => URL.revokeObjectURL(preview);
-  }, [preview]);
+  useEffect(
+    function () {
+      if (!preview) return;
+      return function () {
+        URL.revokeObjectURL(preview);
+      };
+    },
+    [preview],
+  );
 
   function selectFile(selected) {
     setFile(selected);
     setPreview(selected ? URL.createObjectURL(selected) : "");
     setCrop({ x: 0, y: 0 });
     setZoom(1);
-    setArea(null);
+    setCropAreaPixels(null);
+  }
+
+  function handleCropComplete(_, areaPixels) {
+    setCropAreaPixels(areaPixels);
+  }
+
+  function handleZoom(e) {
+    setZoom(Number(e.target.value));
+  }
+
+  function cancel() {
+    selectFile(null);
   }
 
   function handleChange(e) {
     const selected = e.target.files[0];
-    e.target.value = ""; // lets the same file be picked again
+    e.target.value = "";
     if (!selected) return;
     if (!selected.type.startsWith("image/")) {
       setMessage("Please choose an image file");
+      return;
+    }
+    if (selected.size > maxImageBytes) {
+      setMessage("Image must be 10 MB or smaller");
       return;
     }
     setMessage("");
@@ -44,22 +66,19 @@ export default function PhotoUpload({ isProfile = false }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!file || !area) return;
+    if (!file || !cropAreaPixels) return;
 
     const data = new FormData();
-    data.append("x", area.x);
-    data.append("y", area.y);
-    data.append("width", area.width);
-    data.append("height", area.height);
-    data.append("user", JSON.stringify({ _id: user._id, email: user.email }));
+    data.append("x", cropAreaPixels.x);
+    data.append("y", cropAreaPixels.y);
+    data.append("width", cropAreaPixels.width);
+    data.append("height", cropAreaPixels.height);
     data.append("image", file);
 
     setUploading(true);
     setMessage("");
     try {
-      await axios.post(endpoint, data, {
-        headers: { Authorization: `Bearer ${auth}` },
-      });
+      await axios.post(endpoint, data, authorized(auth));
       selectFile(null);
       setMessage(isProfile ? "Profile photo updated" : "Photo uploaded");
     } catch (err) {
@@ -72,13 +91,17 @@ export default function PhotoUpload({ isProfile = false }) {
   return (
     <div className={uploadClass.page}>
       <form onSubmit={handleSubmit} className={uploadClass.card}>
-        <h1 className={uploadClass.title}>
-          {isProfile ? "Profile Photo" : "Upload Photo"}
-        </h1>
+        <h1 className={uploadClass.title}>{isProfile ? "Profile Photo" : "Upload Photo"}</h1>
 
         <label className={uploadClass.picker}>
           {file ? "Choose a different photo" : "Choose a photo"}
-          <input type="file" accept="image/*" onChange={handleChange} className="sr-only" />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleChange}
+            disabled={uploading}
+            className="sr-only"
+          />
         </label>
 
         {preview && (
@@ -93,7 +116,7 @@ export default function PhotoUpload({ isProfile = false }) {
                 showGrid={!isProfile}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
-                onCropComplete={(_, areaPixels) => setArea(areaPixels)}
+                onCropComplete={handleCropComplete}
               />
             </div>
 
@@ -105,16 +128,25 @@ export default function PhotoUpload({ isProfile = false }) {
                 max={3}
                 step={0.05}
                 value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-                className="flex-1 accent-lime-500"
+                onChange={handleZoom}
+                className={uploadClass.zoomInput}
               />
             </label>
 
             <div className={uploadClass.btnCont}>
-              <button type="button" onClick={() => selectFile(null)} disabled={uploading} className={uploadClass.cancel}>
+              <button
+                type="button"
+                onClick={cancel}
+                disabled={uploading}
+                className={uploadClass.cancel}
+              >
                 Cancel
               </button>
-              <button type="submit" disabled={!area || uploading} className={uploadClass.submit}>
+              <button
+                type="submit"
+                disabled={!cropAreaPixels || uploading}
+                className={uploadClass.submit}
+              >
                 {uploading ? "Uploading..." : "Upload"}
               </button>
             </div>

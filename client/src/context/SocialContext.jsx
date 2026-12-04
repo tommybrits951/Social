@@ -1,5 +1,5 @@
 import { createContext } from "react";
 
-const SocialContext = createContext()
+const SocialContext = createContext();
 
 export default SocialContext;

@@ -1,13 +1,18 @@
-import {useContext} from 'react'
-import SocialContext from '../context/SocialContext'
-import {Outlet, Navigate} from 'react-router'
+import { useContext } from "react";
+import SocialContext from "../context/SocialContext";
+import { Outlet, Navigate } from "react-router";
+import { profileClass } from "../components/classes";
 
 export default function Public() {
-  const {auth} = useContext(SocialContext)
+  const { auth, checking } = useContext(SocialContext);
 
-  if (auth && auth !== null) {
-    return <Navigate to="/" />
+  if (checking) {
+    return <p className={profileClass.message}>Loading...</p>;
   }
-  
-    return <Outlet />
+
+  if (auth) {
+    return <Navigate to="/" />;
+  }
+
+  return <Outlet />;
 }

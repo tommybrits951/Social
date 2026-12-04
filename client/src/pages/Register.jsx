@@ -12,7 +12,7 @@ const initForm = {
   postal: "",
   gender: "prefer not to say",
   phone: "",
-  dob: "2013-01-01", // <input className={formClass.input} type="date"> needs a YYYY-MM-DD string
+  dob: "",
 };
 
 export default function Register() {
@@ -27,50 +27,43 @@ export default function Register() {
   }
 
   function numChange(e) {
-    const {name, value} = e.target;
-    const reg = /[0-9]/i
-    if (value.match(reg)) {
-      setFormData({...formData, [name]: value})
-    } else {
-      setFormData((prev))
+    const { name, value } = e.target;
+    if (/^[0-9]*$/.test(value)) {
+      setFormData({ ...formData, [name]: value });
     }
   }
   async function submit(e) {
     e.preventDefault();
     setErr("");
-    setLoading(true);
     if (formData.password !== formData.confirmPassword) {
-      return setErr("Passwords do not match!");
-    } else {
-      const pkg = new FormData();
-      Object.keys(formData).map(
-        (key) => key !== "confirmPassword" && pkg.append(key, formData[key]),
-      );
-      axios
-        .post("/users/register", pkg)
-        .then((res) => {
-          console.log(res.data);
-
-          navigate("/public/login");
-        })
-        .catch((err) => console.log(err));
+      setErr("Passwords do not match!");
+      return;
+    }
+    setLoading(true);
+    const pkg = new FormData();
+    Object.keys(formData).forEach(function (key) {
+      if (key !== "confirmPassword") pkg.append(key, formData[key]);
+    });
+    try {
+      await axios.post("/users/register", pkg);
+      navigate("/public/login");
+    } catch (error) {
+      setErr(error.response?.data?.message || "Problem registering");
+      setLoading(false);
     }
   }
 
   return (
     <div className={formClass.container}>
       <h2 className={formClass.title}>Register</h2>
-      <form
-        onSubmit={submit}
-        className={formClass.form}
-        encType="multipart/form-data"
-      >
+      <form onSubmit={submit} className={formClass.form} encType="multipart/form-data">
         <label className={formClass.label}>
           First name
           <br />
           <input
             className={formClass.input}
             name="firstName"
+            maxLength={60}
             value={formData.firstName}
             onChange={handleChange}
             required
@@ -82,6 +75,7 @@ export default function Register() {
           <input
             className={formClass.input}
             name="lastName"
+            maxLength={60}
             value={formData.lastName}
             onChange={handleChange}
             required
@@ -109,6 +103,7 @@ export default function Register() {
             name="password"
             value={formData.password}
             onChange={handleChange}
+            minLength={6}
             required
           />
         </label>
@@ -130,6 +125,8 @@ export default function Register() {
           <input
             className={formClass.input}
             name="postal"
+            minLength={5}
+            maxLength={5}
             value={formData.postal}
             onChange={numChange}
             required
@@ -149,7 +146,7 @@ export default function Register() {
         </label>
         <br />
         <label className={formClass.label}>
-        Gender
+          Gender
           <br />
           <select
             className={formClass.input}
@@ -171,6 +168,8 @@ export default function Register() {
             className={formClass.input}
             type="text"
             name="phone"
+            minLength={10}
+            maxLength={13}
             value={formData.phone}
             onChange={numChange}
           />
@@ -179,13 +178,20 @@ export default function Register() {
         <label className={formClass.label}>
           Bio (optional)
           <textarea
-            className="text-black w-7/8 text-sm bg-white p-1"
+            className={formClass.textarea}
+            maxLength={300}
             name="bio"
             value={formData.bio}
             onChange={handleChange}
             rows={3}
           />
         </label>
+
+        {err && (
+          <p role="alert" className={formClass.label}>
+            {err}
+          </p>
+        )}
 
         <div className={formClass.btnCont}>
           <Link className={formClass.link} to={"/public/login"}>

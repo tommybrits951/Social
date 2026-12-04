@@ -1,24 +1,25 @@
-const mongoose = require('mongoose')
-const {Schema} = mongoose
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
 
 const imageSchema = new Schema({
-    path: {
-        type: String,
-        required: true
-    },
-    profile: {
-        type: Boolean,
-        defualt: false
-    },
-    
-    uploaded: {
-        type: Date,
-        default: Date.now()
-    },
-    owner: {
-        type: Schema.Types.ObjectId,
-        ref: "User"
-    }
-})
+  path: {
+    type: String,
+    required: true,
+  },
+  profile: {
+    type: Boolean,
+    default: false,
+  },
 
-module.exports = mongoose.model("Image", imageSchema)
+  uploaded: {
+    type: Date,
+    default: Date.now,
+  },
+  owner: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
+});
+
+module.exports = mongoose.model("Image", imageSchema);
